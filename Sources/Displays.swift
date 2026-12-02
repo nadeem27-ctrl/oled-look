@@ -36,17 +36,17 @@ enum Displays {
 
     static var profileDir: URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Deep Black/Profiles", isDirectory: true)
+            .appendingPathComponent("OLED Look/Profiles", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
-    /// Builds and assigns a Deep Black profile. Returns an error message, or nil on success.
+    /// Builds and assigns an OLED Look profile. Returns an error message, or nil on success.
     @discardableResult
-    static func applyDeepBlack(_ d: ExternalDisplay, level: String, strength: ICCProfile.Strength) -> String? {
+    static func applyOLEDLook(_ d: ExternalDisplay, level: String, strength: ICCProfile.Strength) -> String? {
         do {
             let src = try Data(contentsOf: d.factoryProfile)
-            let out = try ICCProfile.build(from: src, name: "\(d.name) Deep Black (\(level))", strength: strength)
+            let out = try ICCProfile.build(from: src, name: "\(d.name) OLED Look (\(level))", strength: strength)
             // Remove older generated files for this display so ColorSync never picks a stale one.
             let prefix = "\(CFUUIDCreateString(nil, d.uuid)!)-"
             for f in (try? FileManager.default.contentsOfDirectory(at: profileDir, includingPropertiesForKeys: nil)) ?? []

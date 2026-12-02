@@ -1,20 +1,20 @@
 import SwiftUI
 
 @main
-struct DeepBlackApp: App {
+struct OLEDLookApp: App {
     @StateObject private var state: AppState
 
     init() {
         let s = AppState()
         _state = StateObject(wrappedValue: s)
-        // Dev hook: DEEPBLACK_SNAPSHOT=1 briefly shows the panel in a window a few seconds after launch.
-        if ProcessInfo.processInfo.environment["DEEPBLACK_SNAPSHOT"] != nil {
+        // Dev hook: OLEDLOOK_SNAPSHOT=1 briefly shows the panel in a window a few seconds after launch.
+        if ProcessInfo.processInfo.environment["OLEDLOOK_SNAPSHOT"] != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Snapshot.show(PanelView().environmentObject(s)) }
         }
     }
 
     var body: some Scene {
-        MenuBarExtra("Deep Black", systemImage: "circle.lefthalf.filled") {
+        MenuBarExtra("OLED Look", systemImage: "circle.lefthalf.filled") {
             PanelView().environmentObject(state)
         }
         .menuBarExtraStyle(.window)
@@ -28,7 +28,7 @@ struct PanelView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: "circle.lefthalf.filled").font(.title3)
-                Text("Deep Black").font(.headline)
+                Text("OLED Look").font(.headline)
                 Spacer()
                 Text(s.displays.isEmpty ? "No external monitors" : "\(s.displays.count) monitor\(s.displays.count == 1 ? "" : "s")")
                     .font(.caption).foregroundStyle(.secondary)
@@ -36,7 +36,7 @@ struct PanelView: View {
 
             GroupBox {
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle("OLED look", isOn: $s.oledOn).toggleStyle(.switch).font(.body.weight(.medium))
+                    Toggle("OLED effect", isOn: $s.oledOn).toggleStyle(.switch).font(.body.weight(.medium))
                     Picker("Strength", selection: $s.level) {
                         ForEach(AppState.Level.allCases) { Text($0.rawValue).tag($0) }
                     }

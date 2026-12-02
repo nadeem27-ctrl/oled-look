@@ -32,7 +32,7 @@ final class AppState: ObservableObject {
     @Published var low: Double { didSet { guard low != oldValue else { return }; log("low \(oldValue) -> \(low)"); defaults.set(low, forKey: "low"); pushBrightness(force: true) } }
     @Published var high: Double { didSet { guard high != oldValue else { return }; log("high \(oldValue) -> \(high)"); defaults.set(high, forKey: "high"); pushBrightness(force: true) } }
 
-    private func log(_ s: String) { if ProcessInfo.processInfo.environment["DEEPBLACK_DEBUG"] != nil { FileHandle.standardError.write(Data((s + "\n").utf8)) } }
+    private func log(_ s: String) { if ProcessInfo.processInfo.environment["OLEDLOOK_DEBUG"] != nil { FileHandle.standardError.write(Data((s + "\n").utf8)) } }
 
     @Published private(set) var displays: [ExternalDisplay] = []
     @Published private(set) var profileError: String?
@@ -50,7 +50,7 @@ final class AppState: ObservableObject {
 
     private var lastBuiltin: Double?
     private var timer: Timer?
-    private let ddcQueue = DispatchQueue(label: "deepblack.ddc", qos: .userInitiated)
+    private let ddcQueue = DispatchQueue(label: "oledlook.ddc", qos: .userInitiated)
     private let lock = NSLock()
     private var pendingDDC: Int?
     private var ddcBusy = false
@@ -67,6 +67,12 @@ final class AppState: ObservableObject {
         method = Method(rawValue: defaults.string(forKey: "method") ?? "") ?? .hardware
         low = min(90, max(0, defaults.object(forKey: "low") as? Double ?? 0))
         high = min(100, max(10, defaults.object(forKey: "high") as? Double ?? 100))
+
+        // One-time request (e.g. when migrating from an older install): register "Open at login".
+        if defaults.bool(forKey: "pendingOpenAtLogin") {
+            defaults.removeObject(forKey: "pendingOpenAtLogin")
+            try? SMAppService.mainApp.register()
+        }
 
         refreshDisplays()
         applyProfiles()
@@ -102,7 +108,7 @@ final class AppState: ObservableObject {
         }
     }
 
-    // MARK: OLED look
+    // MARK: OLED effect
 
     private func refreshDisplays() {
         displays = Displays.externals()
@@ -122,7 +128,7 @@ final class AppState: ObservableObject {
             let key = CFUUIDCreateString(nil, d.uuid) as String
             guard applied[key] != want else { continue }
             if oledOn {
-                if let e = Displays.applyDeepBlack(d, level: level.rawValue, strength: level.strength) { errors.append("\(d.name): \(e)"); continue }
+                if let e = Displays.applyOLEDLook(d, level: level.rawValue, strength: level.strength) { errors.append("\(d.name): \(e)"); continue }
             } else {
                 Displays.restoreFactory(d)
             }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Dev-only helper (DEEPBLACK_SNAPSHOT=1): briefly shows the settings panel in a normal window,
+/// Dev-only helper (OLEDLOOK_SNAPSHOT=1): briefly shows the settings panel in a normal window,
 /// so it can be captured with `screencapture -l <window id>` (the id is printed to stderr).
 enum Snapshot {
     private static var window: NSWindow?

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Builds a "Deep Black" variant of a simple matrix/gamma display profile.
+/// Builds an "OLED Look" variant of a simple matrix/gamma display profile.
 /// It changes what the profile tells ColorSync about the panel so macOS outputs
 /// crushed near-blacks, darker shadows and slightly more saturated colors.
 enum ICCProfile {

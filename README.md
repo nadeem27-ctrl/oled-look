@@ -1,8 +1,8 @@
-# Deep Black
+# OLED Look
 
 A small macOS menu bar app for external monitors on Apple silicon Macs:
 
-- **OLED look** – deeper blacks, darker shadows and slightly richer color on your external monitors (Mild / Medium / Strong).
+- **OLED effect** – deeper blacks, darker shadows and slightly richer color on your external monitors (Mild / Medium / Strong).
 - **Follow MacBook brightness** – when you change your MacBook's brightness with the keyboard keys, your external monitors follow along.
 
 Your MacBook's built-in screen is never changed.
@@ -16,10 +16,10 @@ Your MacBook's built-in screen is never changed.
 ## Build and install
 
 ```bash
-git clone https://github.com/nadeem27-ctrl/deep-black.git
-cd deep-black
+git clone https://github.com/nadeem27-ctrl/oled-look.git
+cd oled-look
 ./build.sh
-open ~/Applications/"Deep Black.app"
+open ~/Applications/"OLED Look.app"
 ```
 
 `build.sh` compiles the app with `swiftc`, signs it ad hoc and copies it to `~/Applications`. There is no Xcode project.
@@ -30,7 +30,7 @@ A half-filled circle appears in the menu bar. Click it for the settings panel.
 
 | Setting | What it does |
 | --- | --- |
-| OLED look | Applies a "Deep Black" color profile to each external monitor. Mild, Medium or Strong. |
+| OLED effect | Applies an "OLED Look" color profile to each external monitor. Mild, Medium or Strong. |
 | Follow MacBook brightness | External monitors follow the built-in display's brightness. |
 | Monitor backlight / Software dimming | *Monitor backlight* sends brightness to the monitor over DDC/CI (changes the real backlight). *Software dimming* lowers the picture level instead, for monitors that ignore DDC. |
 | Darkest / Brightest | The external brightness range the MacBook's 0–100% maps onto. |
@@ -40,7 +40,7 @@ Quitting the app restores the monitors' original color profiles.
 
 ## How it works
 
-**OLED look.** For each external display, the app reads macOS's own factory profile for that monitor and writes a modified copy to `~/Library/Application Support/Deep Black/Profiles`. The copy tells ColorSync that the panel is slightly brighter in the near-blacks, has a flatter gamma curve and less saturated primaries than it really has. ColorSync compensates, so the monitor ends up with crushed near-blacks, darker shadows and more saturated color. The profile is assigned per display with `ColorSyncDeviceSetCustomProfiles` and removed again when you turn the feature off or quit.
+**OLED effect.** For each external display, the app reads macOS's own factory profile for that monitor and writes a modified copy to `~/Library/Application Support/OLED Look/Profiles`. The copy tells ColorSync that the panel is slightly brighter in the near-blacks, has a flatter gamma curve and less saturated primaries than it really has. ColorSync compensates, so the monitor ends up with crushed near-blacks, darker shadows and more saturated color. The profile is assigned per display with `ColorSyncDeviceSetCustomProfiles` and removed again when you turn the feature off or quit.
 
 Only simple matrix + gamma profiles are supported, which is what macOS generates for most external monitors.
 
@@ -62,16 +62,16 @@ Rapid changes are coalesced so the monitors only ever receive the latest value.
 
 ## Uninstall
 
-1. Quit Deep Black from its panel. This restores the original color profiles.
-2. Delete `~/Applications/Deep Black.app`.
-3. Optionally delete `~/Library/Application Support/Deep Black` and run `defaults delete local.deepblack.app`.
+1. Quit OLED Look from its panel. This restores the original color profiles.
+2. Delete `~/Applications/OLED Look.app`.
+3. Optionally delete `~/Library/Application Support/OLED Look` and run `defaults delete local.oledlook.app`.
 
 ## Development
 
-- Sources are in `Sources/`: `AppState.swift` (settings and logic), `Displays.swift` (ColorSync, DDC, built-in brightness), `ICCProfile.swift` (profile builder) and `DeepBlackApp.swift` (UI).
-- Run with `DEEPBLACK_DEBUG=1` to log every profile change and brightness send to stderr:
-  `open --env DEEPBLACK_DEBUG=1 --stderr /tmp/deepblack.log ~/Applications/"Deep Black.app"`
-- `DEEPBLACK_SNAPSHOT=1` briefly shows the settings panel in a normal window (useful for screenshots).
+- Sources are in `Sources/`: `AppState.swift` (settings and logic), `Displays.swift` (ColorSync, DDC, built-in brightness), `ICCProfile.swift` (profile builder) and `OLEDLookApp.swift` (UI).
+- Run with `OLEDLOOK_DEBUG=1` to log every profile change and brightness send to stderr:
+  `open --env OLEDLOOK_DEBUG=1 --stderr /tmp/oledlook.log ~/Applications/"OLED Look.app"`
+- `OLEDLOOK_SNAPSHOT=1` briefly shows the settings panel in a normal window (useful for screenshots).
 
 ## License
 
